@@ -1,16 +1,23 @@
-# Codex Stop Report Demo
+# Codex Stop Report Hook
 
-Minimal demo repository for a Codex `Stop` hook that requires a structured YAML-like `stop_report` before the assistant can stop.
+Small Codex hook that makes the assistant report its work status before it stops.
 
-The idea is simple: every stop attempt must declare whether the agent is actually finished or must continue. If any goal is still `pending` or `blocked`, `decision: stop` is rejected.
+It solves one problem: an agent can only finish when every goal is `done`. If anything is still `pending` or `blocked`, the hook tells Codex to continue.
 
-## Files
+## Install
 
-- `.codex/hooks.json` registers the `Stop` hook.
-- `.codex/hooks/stop_report_guard.py` validates the last assistant message.
-- `tests/test_stop_report_guard.py` documents the expected behavior.
+Copy these files into your repo:
 
-## Required Final Message
+```text
+.codex/hooks.json
+.codex/hooks/stop_report_guard.py
+```
+
+Codex will run the hook on every `Stop` event.
+
+## Final Answer Format
+
+When the work is complete:
 
 ```yaml
 stop_report:
@@ -19,11 +26,11 @@ stop_report:
     - id: demo
       status: done
       evidence: tests/test_stop_report_guard.py
-  result: "All goals are complete"
+  result: "Hook is installed and tested"
   next: ""
 ```
 
-Use `decision: continue` when the current work still has pending actions:
+When more work remains:
 
 ```yaml
 stop_report:
@@ -31,23 +38,19 @@ stop_report:
   goals:
     - id: demo
       status: pending
-      evidence: "README drafted, tests pending"
+      evidence: "Tests have not run yet"
   result: ""
-  next: "Run tests and publish the repository"
+  next: "Run tests and update the report"
 ```
 
-## Run Tests
+## Rules
+
+- `decision: stop` works only when all goals are `done`.
+- `decision: continue` always blocks stopping and tells the agent to keep working.
+- Missing `stop_report` blocks stopping.
+
+## Test
 
 ```bash
 python3 -m unittest discover -s tests
 ```
-
-## Hook Contract
-
-The hook reads the Codex hook payload from `stdin`, checks `last_assistant_message`, and emits JSON back to Codex:
-
-- valid finished report: `{"systemMessage": "Stop report accepted."}`
-- missing or invalid report: `{"decision": "block", "reason": "..."}`
-- `decision: continue`: block with an instruction to continue work
-
-This makes the final answer an explicit delivery checkpoint instead of an accidental stop.
