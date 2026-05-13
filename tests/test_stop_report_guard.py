@@ -50,7 +50,7 @@ class StopReportGuardTest(unittest.TestCase):
 
         self.assertEqual(exit_code, 0)
         self.assertEqual(result["decision"], "block")
-        self.assertIn("Перед остановкой", result["reason"])
+        self.assertIn("Before stopping", result["reason"])
 
     def test_blocks_stop_with_pending_goal(self):
         message = """stop_report:
@@ -67,7 +67,7 @@ class StopReportGuardTest(unittest.TestCase):
 
         self.assertEqual(exit_code, 0)
         self.assertEqual(result["decision"], "block")
-        self.assertIn("не все цели завершены", result["reason"])
+        self.assertIn("not all goals are complete", result["reason"])
 
     def test_blocks_continue_decision(self):
         message = """stop_report:

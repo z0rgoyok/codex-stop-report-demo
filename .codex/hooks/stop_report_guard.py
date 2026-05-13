@@ -23,14 +23,14 @@ def main() -> int:
     decision = report.get("decision")
     statuses = report.get("statuses", [])
     if decision not in {STOP_DECISION, CONTINUE_DECISION}:
-        return block("stop_report.decision должен быть `stop` или `continue`.")
+        return block("stop_report.decision must be `stop` or `continue`.")
     if not statuses:
-        return block("stop_report.goals должен содержать хотя бы одну цель со status.")
+        return block("stop_report.goals must contain at least one goal with status.")
     unfinished = [status for status in statuses if status != DONE_STATUS]
     if decision == STOP_DECISION and unfinished:
-        return block("Остановка отклонена: не все цели завершены. Продолжай pending/blocked цели и снова выведи stop_report.")
+        return block("Stop rejected: not all goals are complete. Continue pending/blocked goals and emit stop_report again.")
     if decision == CONTINUE_DECISION:
-        return block("Продолжай работу: stop_report.decision=continue означает, что текущие цели ещё требуют действий.")
+        return block("Continue working: stop_report.decision=continue means the current goals still require action.")
     return emit({"systemMessage": "Stop report accepted."})
 
 
@@ -62,16 +62,16 @@ def match_value(text: str, pattern: str) -> str:
 
 
 def required_report_prompt() -> str:
-    return """Перед остановкой ответь только YAML без Markdown fences:
+    return """Before stopping, answer only with YAML and no Markdown fences:
 
 stop_report:
   decision: stop|continue
   goals:
     - id: <short_goal_id>
       status: done|pending|blocked
-      evidence: <короткий факт или путь>
-  result: <итоговое решение, если decision=stop>
-  next: <следующее действие, если decision=continue>"""
+      evidence: <short fact or path>
+  result: <final result when decision=stop>
+  next: <next action when decision=continue>"""
 
 
 def block(reason: str) -> int:
